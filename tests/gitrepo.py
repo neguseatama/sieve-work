@@ -79,6 +79,19 @@ def break_worktree(root: Path) -> None:
     (root / "docs" / "n.md").write_bytes(b"# n2\n")
 
 
+def break_worktree_with_lines(root: Path) -> None:
+    """The working tree for the line counts: one line added to
+    src/a.py, one line added to docs/n.md, and src/new.py added
+    untracked with one line, so the counts ride added 3 / deleted 0."""
+    with open(root / "src" / "a.py", "a", encoding="utf-8",
+              newline="\n") as handle:
+        handle.write("print(2)\n")
+    with open(root / "docs" / "n.md", "a", encoding="utf-8",
+              newline="\n") as handle:
+        handle.write("# n2\n")
+    (root / "src" / "new.py").write_bytes(b"new\n")
+
+
 def write_task(root: Path, payload: dict, name: str = "task.json") -> Path:
     import json
     path = Path(root) / name

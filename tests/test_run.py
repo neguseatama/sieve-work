@@ -72,7 +72,8 @@ class TestRunDesignValues(unittest.TestCase):
             self.assertEqual(data["base"], "HEAD")
             self.assertEqual(data["base_commit"], base_commit)
             self.assertEqual(data["goal"], "confirm the sample work")
-            self.assertEqual(data["schema"], 1)
+            # the receipt rides schema 2 since the limits ride in it
+            self.assertEqual(data["schema"], 2)
             self.assertEqual(data["touched_by_verify"], [])
 
     def test_the_scope_flags_read_true_and_false(self):

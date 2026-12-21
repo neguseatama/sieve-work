@@ -1,8 +1,8 @@
 """Reading the working tree through Git: read-only commands only.
 
-The commands are ``rev-parse``, ``diff --name-status`` and
-``ls-files --others``; nothing here writes to the repository or to
-the working tree.
+The commands are ``rev-parse``, ``diff --name-status``, ``diff
+--numstat`` and ``ls-files --others``; nothing here writes to the
+repository or to the working tree.
 """
 
 import hashlib
@@ -92,3 +92,56 @@ def collect(root, base_commit: str) -> list:
             sha = hash_file(root / path)
         rows.append((path, status, sha))
     return rows
+
+
+def count_lines(root, base_commit: str) -> tuple:
+    """(added, deleted, binary_paths): the work's line counts.  The
+    tracked changes ride the numstat form, the untracked text files
+    ride as whole additions; a file with a NUL byte counts no lines
+    and rides the binary list."""
+    root = Path(root)
+    added = deleted = 0
+    binary = []
+    proc = _git(root, ["diff", "--numstat", "-z", "--no-renames",
+                       base_commit])
+    for token in proc.stdout.split(b"\0"):
+        if not token:
+            continue
+        parts = token.split(b"\t")
+        if len(parts) < 3:
+            continue
+        count_added, count_deleted = parts[0], parts[1]
+        path = os.fsdecode(b"\t".join(parts[2:]))
+        if count_added == b"-" or count_deleted == b"-":
+            binary.append(path)
+            continue
+        added += int(count_added)
+        deleted += int(count_deleted)
+    proc = _git(root, ["ls-files", "--others", "--exclude-standard",
+                       "-z"])
+    for raw_path in proc.stdout.split(b"\0"):
+        if not raw_path:
+            continue
+        path = os.fsdecode(raw_path)
+        try:
+            data = (root / path).read_bytes()
+        except OSError:
+            binary.append(path)
+            continue
+        if b"\x00" in data:
+            binary.append(path)
+            continue
+        added += _line_count(data)
+    return added, deleted, binary
+
+
+def _line_count(data: bytes) -> int:
+    """The lines the bytes carry: one per newline, plus the last one
+    when it does not end in a newline (the same count the numstat
+    form rides)."""
+    if not data:
+        return 0
+    count = data.count(b"\n")
+    if not data.endswith(b"\n"):
+        count += 1
+    return count

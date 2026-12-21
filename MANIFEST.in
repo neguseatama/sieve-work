@@ -2,6 +2,9 @@
 # the sdist must stand on its own (the tools/ directory stays out,
 # so the public-text suite skips there)
 include tests/public_text_baseline.json
+# the schema-1 receipt and its task: the fixture the check reads back
+include tests/receipt-schema1.json
+include tests/task-schema1.json
 # the test helper module rides with the suite (the test_*.py files
 # ride by the default rules)
 include tests/gitrepo.py

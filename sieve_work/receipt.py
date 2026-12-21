@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .canonical import payload_sha256
 
-RECEIPT_SCHEMA = 1
+RECEIPT_SCHEMA = 2
 
 
 def with_body_hash(payload: dict) -> dict:
@@ -111,6 +111,22 @@ def write_markdown(payload: dict, path, words: dict) -> None:
                                          finding["matches"]))
     else:
         lines.append("  - %s" % words["md.none"])
+    lines.append("")
+    lines.append("## %s" % words["md.limits"])
+    lines.append("")
+    limits = payload["limits"]
+    if limits:
+        for key in sorted(limits):
+            lines.append("- %s: %d" % (key, limits[key]))
+    else:
+        lines.append("- %s" % words["md.none"])
+    lines.append("- %s: %s" % (
+        words["md.limits_exceeded"],
+        _joined(payload["limits_exceeded"], words)))
+    lines.append("- %s: %d %s, %d %s" % (
+        words["md.lines"], payload["lines"]["added"],
+        words["md.added"], payload["lines"]["deleted"],
+        words["md.deleted"]))
     lines.append("")
     lines.append("## %s" % words["md.unverified"])
     lines.append("")

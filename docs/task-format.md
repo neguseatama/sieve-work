@@ -17,6 +17,7 @@ one-line message that names one key.
 | `base` | string | no | `"HEAD"` | the commit, branch or tag the changes are collected against |
 | `stop_on_fail` | bool | no | `true` | after the first failed command, the rest do not run |
 | `text_paths` | array of patterns | no | (unset) | the paths the text checks reach; unset means no text check |
+| `limits` | object (closed keys) | no | (unset) | the caps over the work's size; unset means no cap |
 
 ## The verify elements
 
@@ -26,6 +27,26 @@ one-line message that names one key.
 | `argv` | array of non-empty strings (1+) | yes | - | the command, run without a shell, from the repository's root, with the environment inherited |
 | `expect_rc` | int | no | `0` | the exit code that reads as success |
 | `timeout_seconds` | int (1+) | no | `600` | the limit; past it the command is stopped, its `returncode` is `null` and its status reads `timed_out` |
+
+## The limits
+
+The `limits` object carries a closed key set; an unknown key, a wrong
+value or a negative integer ends the command with exit code 2 and a
+one-line message that names one key.
+
+| key | what it caps |
+| --- | --- |
+| `max_changed_files` | the changed files' count |
+| `max_added_lines` | the added lines' count |
+| `max_deleted_lines` | the deleted lines' count |
+
+Every value is an integer of 0 or more.  A cap over the exact value
+ends `run` at 1, and the receipt's `limits_exceeded` names the caps
+the work ran past, the key words in ascending order.  The line counts
+ride the tracked changes' numstat form plus the untracked text files'
+line counts (every line of an untracked text file counts as added); a
+file with a NUL byte counts no lines and rides the closed
+`unverified` word `binary_lines_unknown:<path>`.
 
 ## The patterns
 
@@ -60,11 +81,14 @@ a drive (`C:`); the task is rejected otherwise.
 7. the receipt is written.
 
 The exit code of `run` is 0 when every changed file is in scope,
-every command matched its `expect_rc` and the text checks flag
-nothing; otherwise 1.  The receipt is written for both.  The words
-the closed `unverified` vocabulary carries: `verify_not_run:<name>`,
-`verify_timed_out:<name>`, `wordlist_not_given`,
-`text_paths_not_set`, `binary_skipped:<path>`.
+every command matched its `expect_rc`, the text checks flag nothing
+and no limit is exceeded; otherwise 1.  The receipt is written for
+both.  The words the closed `unverified` vocabulary carries:
+`verify_not_run:<name>`, `verify_timed_out:<name>`,
+`wordlist_not_given`, `text_paths_not_set`, `binary_skipped:<path>`,
+`binary_lines_unknown:<path>`.  The receipt is schema 2; the schema-1
+receipts the 0.1.0 release wrote still read back with `check` and
+compare with `diff`.
 
 ## The receipt
 
@@ -73,13 +97,16 @@ written as UTF-8 with LF and one trailing newline:
 
 | field | what it carries |
 | --- | --- |
-| `schema` | `1` |
+| `schema` | `2` |
 | `task_sha256` | the SHA-256 of the canonical JSON of the task, exactly as the file carries it |
 | `goal` | the task's goal, as it is |
 | `base` | the task's `base` string |
 | `base_commit` | the commit id the base resolved to |
 | `changed` | `{path, status, sha256, in_scope}`, sorted by path |
 | `out_of_scope` | the out-of-scope paths, sorted |
+| `lines` | `{added, deleted}`, the work's line counts |
+| `limits` | the task's `limits` copy (an empty object when the task carries none) |
+| `limits_exceeded` | the caps the work ran past, the key words in ascending order |
 | `verify` | `{name, argv, expect_rc, returncode, ok, status, output_bytes, output_tail_sha256}`; `status` is `ran` / `not_run` / `timed_out`; a `not_run` entry carries `null` for the last three |
 | `touched_by_verify` | the paths that appeared, vanished or changed during the verification, sorted |
 | `text_checks` | `{utf8_errors, crlf_files, wordlist_sha256, wordlist_findings}`; `wordlist_findings` carries `{path, matches}` |
@@ -102,3 +129,23 @@ Both hashes (`task_sha256`, `body_sha256`) ride on it, and `check`
 recomputes them from the file.  The receipt carries no time, no
 duration, no absolute path, no host name and no user name; the same
 task over the same tree gives the same bytes.
+
+## The diff
+
+`sieve-work diff A.json B.json` compares two receipts and prints the
+differences on the standard output, one section per kind and nothing
+for a kind without a difference: the changed paths (added, removed,
+content-hash changed), the out-of-scope paths (newly out, resolved),
+the verification's `status` and `ok` per name (a name one receipt
+alone carries reads added or removed), the `unverified` words (added,
+removed) and the summary's counts.  The words and the line bodies
+never ride the output; the paths, the names, the status words and the
+counts do.
+
+The receipts may ride different schema versions (a schema-1 receipt
+next to a schema-2 one); a field one receipt does not carry reads as
+none.  When the two `task_sha256` values differ, the comparison still
+runs and one line (`the tasks differ`) rides first.  The exit code is
+0 when nothing differs but `body_sha256`, 1 when a difference
+remains, 2 when an input cannot be read or does not carry the
+receipt's shape.  The diff observes only; it reads no repository.

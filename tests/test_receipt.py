@@ -47,7 +47,7 @@ class TestReceiptJson(unittest.TestCase):
                 receipt_path.read_text(encoding="utf-8"))
             claimed, actual = body_hash_of(data)
             self.assertEqual(claimed, actual)
-            self.assertEqual(data["schema"], 1)
+            self.assertEqual(data["schema"], 2)
 
     def test_the_file_is_utf8_lf_with_one_trailing_newline(self):
         with tempfile.TemporaryDirectory() as tmp, \
