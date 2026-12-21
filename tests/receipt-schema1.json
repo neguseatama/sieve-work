@@ -1,0 +1,63 @@
+{
+ "base": "HEAD",
+ "base_commit": "04f8d94a1da538a11cf088c9d61ab41e961464d7",
+ "body_sha256": "b30604c192e6955002dd1ae1f706af9c5840099aa6acd12b1e33c320dd6e19be",
+ "changed": [
+  {
+   "in_scope": false,
+   "path": "docs/n.md",
+   "sha256": "4181c9913fcc72cf32c4026367cc41907e058551ead49ca7bdaa508f60e4758d",
+   "status": "M"
+  },
+  {
+   "in_scope": true,
+   "path": "src/a.py",
+   "sha256": "0111afd387e1ad576083c5039aa542faa2ed4a53d3e128bd03de990f9ea4255f",
+   "status": "M"
+  },
+  {
+   "in_scope": true,
+   "path": "src/new.py",
+   "sha256": "7aa7a5359173d05b63cfd682e3c38487f3cb4f7f1d60659fe59fab1505977d4c",
+   "status": "A"
+  }
+ ],
+ "goal": "confirm the sample work",
+ "out_of_scope": [
+  "docs/n.md"
+ ],
+ "schema": 1,
+ "summary": {
+  "changed": 3,
+  "out_of_scope": 1,
+  "text_findings": 0,
+  "verify_fail": 0,
+  "verify_not_run": 0,
+  "verify_ok": 1
+ },
+ "task_sha256": "daf2cf478987a2bd62174929645ec4b500e5ec1f024adea9dac68d929d766476",
+ "text_checks": {
+  "crlf_files": [],
+  "utf8_errors": [],
+  "wordlist_findings": [],
+  "wordlist_sha256": null
+ },
+ "touched_by_verify": [],
+ "unverified": [
+  "text_paths_not_set"
+ ],
+ "verify": [
+  {
+   "argv": [
+    "true"
+   ],
+   "expect_rc": 0,
+   "name": "ok",
+   "ok": true,
+   "output_bytes": 0,
+   "output_tail_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "returncode": 0,
+   "status": "ran"
+  }
+ ]
+}

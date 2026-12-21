@@ -1,6 +1,6 @@
 [English](README.md) | **日本語**
 
-# Sieve-Work v0.1.0 (sieve-work)
+# Sieve-Work v0.2.0 (sieve-work)
 
 **書かれたタスクに対し、作業が範囲に収まったか・検証が通ったかを確かめ、受領書を残す**
 
@@ -11,6 +11,18 @@ pip install sieve-work
 ```
 
 Python は 3.10 以降。実行時の依存はありません。
+
+## 5 行の例
+
+```
+sieve-work init -o task.json --goal "confirm the sample work" --allowed "src/**"
+sieve-work run task.json -o receipt-before.json
+sieve-work run task.json -o receipt.json
+sieve-work diff receipt-before.json receipt.json
+sieve-work check receipt.json --files
+```
+
+`init` はコマンドラインの言葉から最初のタスクを書き、`run` は 1 回の実行ごとに受領書を残し、`diff` は 2 つの受領書の違いを示します。日常の使い方は `docs/recipes.md` に写して使える形で載っています。
 
 ## 3 行の例
 

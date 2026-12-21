@@ -66,6 +66,12 @@ def run_task(task_path, out_path, md_path, wordlist_path, lang) -> int:
     ]
     out_of_scope = [entry["path"] for entry in entries
                     if not entry["in_scope"]]
+    counted_added, counted_deleted, binary_paths = \
+        collect.count_lines(root, base_commit)
+    line_counts = {"added": counted_added,
+                   "deleted": counted_deleted}
+    limits = dict(plan["limits"]) if "limits" in plan else {}
+    exceeded = _limits_exceeded(limits, len(entries), line_counts)
 
     results = []
     failed = False
@@ -93,6 +99,8 @@ def run_task(task_path, out_path, md_path, wordlist_path, lang) -> int:
             unverified.append("verify_timed_out:%s" % result["name"])
     checks = _text_checks(entries, plan, root, word_words,
                           wordlist_sha, unverified)
+    unverified.extend("binary_lines_unknown:%s" % path
+                      for path in sorted(set(binary_paths)))
     unverified.sort()
 
     ok_count = sum(1 for result in results
@@ -122,6 +130,9 @@ def run_task(task_path, out_path, md_path, wordlist_path, lang) -> int:
         "base_commit": base_commit,
         "changed": entries,
         "out_of_scope": out_of_scope,
+        "lines": line_counts,
+        "limits": limits,
+        "limits_exceeded": exceeded,
         "verify": results,
         "touched_by_verify": touched,
         "text_checks": checks,
@@ -150,6 +161,8 @@ def run_task(task_path, out_path, md_path, wordlist_path, lang) -> int:
     for finding in checks["wordlist_findings"]:
         lines.append(words["run.word_finding"]
                      % (finding["path"], finding["matches"]))
+    if exceeded:
+        lines.append(words["run.limits_exceeded"] % ", ".join(exceeded))
     for item in unverified:
         lines.append(words["run.unverified"] % item)
     lines.append(words["run.summary"]
@@ -159,8 +172,26 @@ def run_task(task_path, out_path, md_path, wordlist_path, lang) -> int:
                     summary["text_findings"]))
     print("\n".join(lines))
     good = (not out_of_scope and fail_count == 0
-            and not_run_count == 0 and text_findings == 0)
+            and not_run_count == 0 and text_findings == 0
+            and not exceeded)
     return 0 if good else 1
+
+
+def _limits_exceeded(limits: dict, changed: int,
+                     lines: dict) -> list:
+    """The caps the work ran past, the closed key words in ascending
+    order."""
+    exceeded = []
+    if "max_changed_files" in limits \
+            and changed > limits["max_changed_files"]:
+        exceeded.append("max_changed_files")
+    if "max_added_lines" in limits \
+            and lines["added"] > limits["max_added_lines"]:
+        exceeded.append("max_added_lines")
+    if "max_deleted_lines" in limits \
+            and lines["deleted"] > limits["max_deleted_lines"]:
+        exceeded.append("max_deleted_lines")
+    return sorted(exceeded)
 
 
 def _in_scope(plan: dict, path: str) -> bool:

@@ -18,8 +18,9 @@
    実装の前の赤と実装後の緑を確認する。既存のテストは、その版の変更で
    意味が変わらない限り修正しない。
 2. **タスクの規律**: タスクのキー（`schema`・`goal`・`allowed_paths`・
-   `forbidden_paths`・`verify`・`base`・`stop_on_fail`・`text_paths`）と
-   `verify` の要素のキーは閉じた集合。未知のキー・型の誤りは終了コード 2 で、
+   `forbidden_paths`・`verify`・`base`・`stop_on_fail`・`text_paths`・
+   `limits`）と `verify` の要素のキー、そして `limits` のキーは
+   閉じた集合。未知のキー・型の誤りは終了コード 2 で、
    文にキーの名前を 1 つだけ載せる。形式の説明は
    `docs/task-format.md` と一致させる。
 3. **決定性**: 受領書に時刻・所要時間・絶対パス・ホスト名・利用者名を
@@ -27,9 +28,10 @@
    同じ入力なら同じバイトを出す。照合は自作の歩みで行い、
    `fnmatch` の OS 依存を使わない。
 4. **Git の作法**: 道具が使う Git の命令は読み取りだけ
-   （`rev-parse`・`diff --name-status`・`ls-files --others`）。
-   commit・checkout・reset など、書き込みの操作は一切しない。
-   検証のコマンドも、タスクが名指したものだけを実行する。
+   （`rev-parse`・`diff --name-status`・`diff --numstat`・
+   `ls-files --others`）。commit・checkout・reset など、書き込みの
+   操作は一切しない。検証のコマンドも、タスクが名指したものだけを
+   実行する。
 5. **版の作法**: 版は `sieve_work/__init__.py` の `__version__` が
    唯一の静的な源。pyproject は dynamic attr で参照し、README ×2 の
    題字と CHANGELOG の最新の節はそれと一致させる。版を固定する

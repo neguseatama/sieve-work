@@ -131,6 +131,15 @@ def _task_findings() -> list:
          dict(good, allowed_paths=["/etc"]), False),
         ("an empty argv is rejected",
          dict(good, verify=[{"name": "a", "argv": []}]), False),
+        ("the limits ride along",
+         dict(good, limits={"max_changed_files": 2,
+                            "max_added_lines": 10}), True),
+        ("an unknown limit key is rejected",
+         dict(good, limits={"max_files": 2}), False),
+        ("a negative limit is rejected",
+         dict(good, limits={"max_added_lines": -1}), False),
+        ("a wrong limits shape is rejected",
+         dict(good, limits=[1]), False),
     ]
     findings = []
     for label, payload, expected in cases:

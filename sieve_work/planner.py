@@ -50,6 +50,13 @@ def plan_task(task_path, lang) -> int:
             print("  - %s" % pattern)
     else:
         print("  - %s" % words["plan.none"])
+    print(words["plan.limits"])
+    limits = plan.get("limits") or {}
+    if limits:
+        for key in sorted(limits):
+            print("  - %s: %d" % (key, limits[key]))
+    else:
+        print("  - %s" % words["plan.none"])
     print(words["plan.verify"])
     for index, entry in enumerate(plan["verify"], start=1):
         print(words["plan.verify_line"]

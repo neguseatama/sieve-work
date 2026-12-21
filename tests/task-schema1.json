@@ -1,0 +1,15 @@
+{
+ "schema": 1,
+ "goal": "confirm the sample work",
+ "allowed_paths": [
+  "src/**"
+ ],
+ "verify": [
+  {
+   "name": "ok",
+   "argv": [
+    "true"
+   ]
+  }
+ ]
+}

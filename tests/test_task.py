@@ -104,6 +104,38 @@ class TestValidate(unittest.TestCase):
                                  "mode": "fast"}])),
             "task.unknown_key")
 
+    def test_the_limits_ride_along(self):
+        task.validate(dict(_GOOD, limits={}))
+        task.validate(dict(_GOOD, limits={
+            "max_changed_files": 2, "max_added_lines": 10,
+            "max_deleted_lines": 0}))
+
+    def test_an_unknown_limit_key_names_the_key(self):
+        with self.assertRaises(task.TaskError) as caught:
+            task.validate(dict(_GOOD, limits={"max_files": 2}))
+        self.assertEqual(caught.exception.key, "task.unknown_key")
+        self.assertEqual(caught.exception.detail, "max_files")
+
+    def test_a_negative_limit_is_rejected(self):
+        with self.assertRaises(task.TaskError) as caught:
+            task.validate(dict(_GOOD, limits={"max_added_lines": -1}))
+        self.assertEqual(caught.exception.key, "task.limits")
+        self.assertEqual(caught.exception.detail, "max_added_lines")
+
+    def test_a_wrong_typed_limit_is_rejected(self):
+        for value in ("2", True, 1.5):
+            with self.subTest(value=value):
+                with self.assertRaises(task.TaskError) as caught:
+                    task.validate(dict(
+                        _GOOD, limits={"max_added_lines": value}))
+                self.assertEqual(caught.exception.key, "task.limits")
+
+    def test_a_wrong_limits_shape_is_rejected(self):
+        with self.assertRaises(task.TaskError) as caught:
+            task.validate(dict(_GOOD, limits=[1]))
+        self.assertEqual(caught.exception.key, "task.type")
+        self.assertEqual(caught.exception.detail, "limits")
+
     def test_a_duplicated_name_is_rejected(self):
         self.assertEqual(self._rejected_key(
             dict(_GOOD, verify=[{"name": "a", "argv": ["x"]},
@@ -135,6 +167,12 @@ class TestWithDefaults(unittest.TestCase):
              "timeout_seconds": 600}])
         self.assertFalse(plan["stop_on_fail"])
         self.assertEqual(plan["base"], "main")
+
+    def test_the_limits_copy_when_present(self):
+        plan = task.with_defaults(
+            dict(_GOOD, limits={"max_added_lines": 1}))
+        self.assertEqual(plan["limits"], {"max_added_lines": 1})
+        self.assertNotIn("limits", task.with_defaults(_GOOD))
 
 
 class TestLoad(unittest.TestCase):

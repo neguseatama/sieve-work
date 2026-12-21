@@ -119,12 +119,15 @@ class TestTextChecks(unittest.TestCase):
                 code = gitrepo.call(["run", str(task_path),
                                      "-o", str(receipt_path),
                                      "--wordlist", str(words)])
-            # the binary skip is unverified, not a finding
+            # the binary skip is unverified, not a finding; the line
+            # counts ride their own unknown word for the same file
             self.assertEqual(code, 0)
             data = json.loads(
                 receipt_path.read_text(encoding="utf-8"))
-            self.assertEqual(data["unverified"],
-                             ["binary_skipped:src/a.py"])
+            self.assertEqual(
+                data["unverified"],
+                ["binary_lines_unknown:src/a.py",
+                 "binary_skipped:src/a.py"])
             self.assertEqual(data["text_checks"]["crlf_files"], [])
             self.assertEqual(data["text_checks"]["utf8_errors"], [])
 

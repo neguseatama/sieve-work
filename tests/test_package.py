@@ -134,6 +134,65 @@ class TestInstalledWheel(unittest.TestCase):
             self.assertEqual(data["summary"]["changed"], 3)
             self.assertEqual(data["out_of_scope"], ["docs/n.md"])
 
+    def _run_in_venv(self, argv: list, root: Path) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            [self.venv_python(), "-m", "sieve_work", *argv],
+            cwd=str(root), capture_output=True, encoding="utf-8",
+            timeout=300, env=dict(os.environ))
+
+    def test_the_language_flag_works_in_both_positions_for_plan(self):
+        # the flag rides before or after the subcommand and picks the
+        # same words
+        with tempfile.TemporaryDirectory() as tmp, \
+                gitrepo.isolated_git(Path(tmp)):
+            root, _commit = gitrepo.make_repo(Path(tmp))
+            gitrepo.break_worktree(root)
+            task_path = gitrepo.write_task(
+                Path(tmp), {"schema": 1,
+                            "goal": "confirm the sample work",
+                            "allowed_paths": ["src/**"]})
+            for lang in ("ja", "en"):
+                with self.subTest(lang=lang):
+                    front = self._run_in_venv(
+                        ["--lang", lang, "plan", str(task_path)], root)
+                    back = self._run_in_venv(
+                        ["plan", str(task_path), "--lang", lang], root)
+                    self.assertEqual(front.returncode, 0, front.stderr)
+                    self.assertEqual(back.returncode, 0, back.stderr)
+                    self.assertEqual(front.stdout, back.stdout)
+                    if lang == "ja":
+                        self.assertIn("目的: confirm the sample work",
+                                      front.stdout)
+                    else:
+                        self.assertIn("goal: confirm the sample work",
+                                      front.stdout)
+
+    def test_the_position_after_the_subcommand_wins(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                gitrepo.isolated_git(Path(tmp)):
+            root, _commit = gitrepo.make_repo(Path(tmp))
+            gitrepo.break_worktree(root)
+            task_path = gitrepo.write_task(
+                Path(tmp), {"schema": 1,
+                            "goal": "confirm the sample work",
+                            "allowed_paths": ["src/**"]})
+            back_ja = self._run_in_venv(
+                ["plan", str(task_path), "--lang", "ja"], root)
+            self.assertEqual(back_ja.returncode, 0, back_ja.stderr)
+            mixed = self._run_in_venv(
+                ["--lang", "en", "plan", str(task_path), "--lang", "ja"],
+                root)
+            self.assertEqual(mixed.returncode, 0, mixed.stderr)
+            self.assertEqual(mixed.stdout, back_ja.stdout)
+            back_en = self._run_in_venv(
+                ["plan", str(task_path), "--lang", "en"], root)
+            self.assertEqual(back_en.returncode, 0, back_en.stderr)
+            mixed = self._run_in_venv(
+                ["--lang", "ja", "plan", str(task_path), "--lang", "en"],
+                root)
+            self.assertEqual(mixed.returncode, 0, mixed.stderr)
+            self.assertEqual(mixed.stdout, back_en.stdout)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

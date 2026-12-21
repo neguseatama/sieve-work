@@ -12,8 +12,10 @@ from .match import is_valid_pattern
 TaskError = CommandError
 
 TASK_KEYS = ("schema", "goal", "allowed_paths", "forbidden_paths",
-             "verify", "base", "stop_on_fail", "text_paths")
+             "verify", "base", "stop_on_fail", "text_paths", "limits")
 VERIFY_KEYS = ("name", "argv", "expect_rc", "timeout_seconds")
+LIMIT_KEYS = ("max_changed_files", "max_added_lines",
+              "max_deleted_lines")
 
 DEFAULT_BASE = "HEAD"
 DEFAULT_STOP_ON_FAIL = True
@@ -66,7 +68,24 @@ def validate(task) -> None:
     if not isinstance(task.get("stop_on_fail", DEFAULT_STOP_ON_FAIL),
                       bool):
         raise TaskError("task.type", "stop_on_fail")
+    _limits(task)
     _verify(task.get("verify", []))
+
+
+def _limits(task) -> None:
+    """The optional limits: a closed key set over non-negative
+    integers (the caps over the changed files and the line counts)."""
+    if "limits" not in task:
+        return
+    limits = task["limits"]
+    if not isinstance(limits, dict):
+        raise TaskError("task.type", "limits")
+    unknown = sorted(key for key in limits if key not in LIMIT_KEYS)
+    if unknown:
+        raise TaskError("task.unknown_key", unknown[0])
+    for key in sorted(limits):
+        if not _is_int(limits[key]) or limits[key] < 0:
+            raise TaskError("task.limits", key)
 
 
 def _patterns(task, key, at_least_one) -> None:
@@ -138,4 +157,6 @@ def with_defaults(task) -> dict:
     }
     if "text_paths" in task:
         out["text_paths"] = list(task["text_paths"])
+    if "limits" in task:
+        out["limits"] = dict(task["limits"])
     return out
