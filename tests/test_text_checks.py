@@ -132,8 +132,7 @@ class TestTextChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, \
                 gitrepo.isolated_git(tmp):
             root, _commit = gitrepo.make_repo(Path(tmp))
-            (root / "src" / "a.py").write_text("a = 1\n",
-                                               encoding="utf-8")
+            (root / "src" / "a.py").write_bytes(b"a = 1\n")
             task_path = _task(root)
             receipt_path = Path(tmp) / "receipt.json"
             with gitrepo.at(root):
