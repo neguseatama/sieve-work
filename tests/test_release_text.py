@@ -79,7 +79,13 @@ class TestTheVersionSource(unittest.TestCase):
                 self.assertIn("(sieve-work)", titles[0], name)
 
     def test_the_wheel_metadata_carries_the_version(self):
-        import tomllib
+        try:
+            import tomllib
+        except ModuleNotFoundError:
+            try:
+                import tomli as tomllib  # type: ignore[no-redef]
+            except ModuleNotFoundError:
+                self.skipTest("tomllib/tomli unavailable on Python < 3.11")
         from sieve_work import __version__
         data = tomllib.loads((_ROOT / "pyproject.toml").read_text(
             encoding="utf-8"))
