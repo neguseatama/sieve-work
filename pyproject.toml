@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sieve-work"
+dynamic = ["version"]
+description = "Sieve-Work: the check that confirms a written task's scope and its verification, and leaves the receipt"
+readme = "README.md"
+authors = [{ name = "Kai IWASAKI" }]
+license = { text = "MIT" }
+requires-python = ">=3.10"
+# the command runs on the standard library alone: it reads Git with
+# read-only commands, runs only the verification commands the task
+# names and never reaches the network
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.optional-dependencies]
+# pytest rides the tests only
+test = ["pytest>=8.0"]
+
+[project.urls]
+Homepage = "https://github.com/neguseatama/sieve-work"
+Repository = "https://github.com/neguseatama/sieve-work.git"
+"Bug Tracker" = "https://github.com/neguseatama/sieve-work/issues"
+
+[project.scripts]
+sieve-work = "sieve_work.cli:main"
+
+[tool.setuptools]
+packages = ["sieve_work"]
+
+[tool.setuptools.package-data]
+sieve_work = ["data/**/*"]
+
+[tool.setuptools.dynamic]
+version = { attr = "sieve_work.__version__" }

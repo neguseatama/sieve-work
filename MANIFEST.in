@@ -1,0 +1,8 @@
+# the sdist carries the tests and their data files: the test run on
+# the sdist must stand on its own (the tools/ directory stays out,
+# so the public-text suite skips there)
+include tests/public_text_baseline.json
+# the test helper module rides with the suite (the test_*.py files
+# ride by the default rules)
+include tests/gitrepo.py
+recursive-include sieve_work/data *

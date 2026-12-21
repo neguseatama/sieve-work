@@ -1,0 +1,6 @@
+# The bytes of the written files are observable: the tests compare
+# receipts and word lists byte by byte, so a checkout must return the
+# same bytes on every OS.  The files are normalized on commit and
+# always checked out with LF, never with CRLF (a CRLF checkout would
+# break every byte comparison).
+* text=auto eol=lf
