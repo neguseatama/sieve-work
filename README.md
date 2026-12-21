@@ -1,6 +1,6 @@
 **English** | [日本語](README.ja.md)
 
-# Sieve-Work v0.1.0 (sieve-work)
+# Sieve-Work v0.2.0 (sieve-work)
 
 **The check that confirms a written task's scope and its verification, and leaves the receipt**
 
@@ -19,6 +19,21 @@ pip install sieve-work
 ```
 
 Requires Python >= 3.10. There are no runtime dependencies.
+
+## The five lines
+
+```
+sieve-work init -o task.json --goal "confirm the sample work" --allowed "src/**"
+sieve-work run task.json -o receipt-before.json
+sieve-work run task.json -o receipt.json
+sieve-work diff receipt-before.json receipt.json
+sieve-work check receipt.json --files
+```
+
+`init` writes the first task from the command line's words, `run`
+leaves one receipt per try, and `diff` shows what changed between two
+tries. The copy-paste recipes for the daily use live in
+`docs/recipes.md`.
 
 ## The three lines
 
@@ -77,7 +92,8 @@ the canonical form every hash in the receipt rides on.
 
 - Test suite: `python -m pytest -v` (`pip install ".[test]"`).
 - Public-text watch: `python tools/check_public_text.py`.
-- The docs: `docs/task-format.md` (the task's keys and the hashes).
+- The docs: `docs/task-format.md` (the task's keys and the hashes),
+  `docs/recipes.md` (the copy-paste recipes).
 
 ---
 

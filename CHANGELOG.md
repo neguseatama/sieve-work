@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## [0.2.0] - 2026-12-21
+
+- Added: `init` writes the first task from the command line's words (`--goal`, repeatable `--allowed`, repeatable `--verify-cmd`); an existing output file ends the command at 2 and nothing is written.
+- Added: `diff` compares two receipts and prints the differences section by section (the changed paths, the out-of-scope paths, the verification's status and ok, the unverified words, the counts); the receipts may ride different schema versions, and the exit code is 0 when nothing differs but `body_sha256`.
+- Added: the optional task key `limits` caps the changed files and the added and deleted lines (`max_changed_files`, `max_added_lines`, `max_deleted_lines`); the receipt carries `lines`, `limits` and `limits_exceeded` and rides `schema: 2`.
+- Changed: the receipt's schema moves to 2; `check` and `diff` read the schema-1 receipts the 0.1.0 release wrote unchanged.
+- Fixed: `--lang` picks the display language in both positions, before or after the subcommand (the flag after the subcommand wins when both carry it).
+
 ## [0.1.0] - 2026-12-21
 
 - Added: the three commands read a written task and leave the receipt - `plan` shows the task and the files its scope reaches without running anything, `run` collects the changed files, runs the verification commands in order and writes the receipt as canonical JSON whose own hash rides in the receipt, and `check` reads the receipt back with the task's hash and the files' hashes.
